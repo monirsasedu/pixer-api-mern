@@ -25,9 +25,12 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static upload files
-const uploadDir = path.join(__dirname, process.env.UPLOAD_DIR || 'uploads');
-if (!fs.existsSync(uploadDir)) {
+// Serve static upload files (skip local folder creation on Vercel's read-only file system)
+const uploadDir = process.env.VERCEL
+  ? '/tmp'
+  : path.join(__dirname, process.env.UPLOAD_DIR || 'uploads');
+
+if (!process.env.VERCEL && !fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 app.use('/attachments', express.static(uploadDir));
